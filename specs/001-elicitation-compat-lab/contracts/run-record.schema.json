@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Lab RunRecord line",
+  "description": "One complete JSON object per run in results/runs/*.jsonl. Append-only. ADR-0006, ADR-0011, ADR-0012.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "run_id",
+    "date",
+    "case_id",
+    "client",
+    "surface",
+    "os",
+    "source",
+    "derived_verdict",
+    "verdict",
+    "notes"
+  ],
+  "properties": {
+    "schema_version": {"type": "integer", "minimum": 1},
+    "run_id": {"type": "string", "minLength": 1},
+    "date": {"type": "string", "format": "date-time"},
+    "case_id": {"type": "string", "minLength": 1},
+    "client": {"type": "string", "minLength": 1},
+    "client_version": {"type": ["string", "null"]},
+    "surface": {"type": "string"},
+    "os": {"type": "string"},
+    "model": {"type": ["string", "null"]},
+    "transport": {"enum": ["stdio", "http", null]},
+    "protocol_version": {"type": ["string", "null"]},
+    "declared_capabilities": {"type": ["object", "null"]},
+    "model_capability_seen": {"type": ["object", "null"]},
+    "request_sent": {"type": ["boolean", "null"]},
+    "ui_rendered": {"type": ["boolean", "null"]},
+    "action": {"enum": ["accept", "decline", "cancel", "none", "error", null]},
+    "content_valid": {"type": ["boolean", "null"]},
+    "code_matched": {"type": ["boolean", "null"]},
+    "human_answered": {"type": ["boolean", "null"]},
+    "fallback_skipped_person": {"type": ["boolean", "null"]},
+    "client_settings": {"type": "object"},
+    "rounds": {"type": ["integer", "null"], "minimum": 0},
+    "elapsed_ms": {"type": ["integer", "null"], "minimum": 0},
+    "error": {"type": ["string", "null"]},
+    "source": {"enum": ["run", "nothing_reached", "hang"]},
+    "derived_verdict": {"$ref": "#/$defs/verdict"},
+    "override_verdict": {"anyOf": [{"$ref": "#/$defs/verdict"}, {"type": "null"}]},
+    "override_reason": {"type": ["string", "null"]},
+    "verdict": {"$ref": "#/$defs/verdict"},
+    "notes": {"type": "string"}
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "verdict": {
+      "enum": [
+        "works",
+        "partial",
+        "declared_but_broken",
+        "not_declared",
+        "not_testable",
+        "untested"
+      ]
+    }
+  },
+  "x-rules": [
+    "verdict equals override_verdict if non-null else derived_verdict",
+    "not_testable (derived or override) requires non-empty notes",
+    "source nothing_reached/hang: server-derived fields are null, reason in notes",
+    "no token or home path in any string value (redaction scan)"
+  ]
+}
