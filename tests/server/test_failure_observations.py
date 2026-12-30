@@ -31,4 +31,3 @@ async def test_invalid_calls_append_error_observations(
     assert all(o.action is Action.ERROR for o in obs_list)
     assert all(o.request_sent is False for o in obs_list)
     assert all(o.error for o in obs_list)
-
