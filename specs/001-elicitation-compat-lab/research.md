@@ -55,8 +55,8 @@ Status key: **Verified** (checked against installed official `mcp` 2.4.1 / `mcp-
 
 ## R10. Remote auth
 
-- **Decision**: static bearer token first (`Server.streamable_http_app(token_verifier=..., auth=...)` or Starlette auth middleware, verified available in `mcp` 2.4.1); OAuth 2.1 only if Claude chat requires it (clarification 4, ADR-0010).
-- **Status**: **Open** for M4 (which auth methods Claude chat accepts; T083).
+- **Decision**: static bearer token first (`Server.streamable_http_app(token_verifier=..., auth=...)` or Starlette auth middleware, verified available in `mcp` 2.4.1); OAuth 2.1 only if Claude.ai or Claude Desktop requires it (clarification 4, ADR-0010).
+- **Status**: **Open** for M4 (which auth methods Claude.ai and Claude Desktop accept; T083).
 
 ## R11. CI (ADR-0013)
 

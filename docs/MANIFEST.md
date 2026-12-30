@@ -113,12 +113,13 @@ Ordered from **lowest to highest expected chance of failure**. These are estimat
 | 1 | **Claude Code** (terminal, Desktop Code tab, VS Code extension 2.1.346+) | Documented; works with servers added directly |
 | 2 | VS Code (GitHub Copilot) | Form and URL documented; check Autopilot |
 | 3 | Open WebUI | Recent dialog for both protocol versions; needs HTTP |
-| 4 | **Claude chat** (web, desktop, mobile) | Documented for remote servers on `2026-07-28`; needs public HTTPS |
-| 5 | **LibreChat** | Support just landed; use a recent build and check `protocol: auto` |
-| 6 | **Antigravity** (CLI, then app and IDE) | Declares it; reported cancel, empty-content and missing-property bugs |
-| 7 | **OpenClaw** | Declares nothing by default; delivery to chat channels is unreliable |
+| 4 | **Claude Desktop** (stdio + remote HTTP) | Local stdio probe (not promised by docs) and remote HTTPS connectors on `2026-07-28` |
+| 5 | **Claude.ai** (web/mobile, remote HTTP) | Documented for remote servers on `2026-07-28`; needs public HTTPS |
+| 6 | **LibreChat** | Support just landed; use a recent build and check `protocol: auto` |
+| 7 | **Antigravity** (CLI, then app and IDE) | Declares it; reported cancel, empty-content and missing-property bugs |
+| 8 | **OpenClaw** | Declares nothing by default; delivery to chat channels is unreliable |
 
-Bold = mandatory. Also probe local stdio in Claude Desktop chat during step 4: the docs do not promise it.
+Bold = mandatory. Claude Desktop and Claude.ai are tested as separate clients.
 
 ## 10. Results
 
@@ -148,8 +149,8 @@ The CLI derives the verdict from the record and the case's expected outcome (a r
 
 1. **Server and control.** `probe_capabilities`, E01, E04, F1, both protocol versions, stdio and HTTP, logging, `lab next`, matrix generator.
 2. **Local clients.** Queue steps 1-2, remaining elicitation cases and fallbacks.
-3. **HTTP and remote clients.** Steps 3-5. For Claude chat, expose over HTTPS with authentication, probe tools only, and close the tunnel after each session.
-4. **Agent clients.** Steps 6-7.
+3. **HTTP and remote clients.** Steps 3-6. For Claude Desktop (remote connector) and Claude.ai, expose over HTTPS with authentication, probe tools only, and close the tunnel after each session.
+4. **Agent clients.** Steps 7-8.
 5. **Messaging delivery.** Test whether a question and its answer make the round trip through Telegram and WhatsApp (starting through OpenClaw): native elicitation, text relay (F1), and link (F3, which needs a URL the phone can reach). Check sender identity so only I can answer.
 6. **Patterns.** A documented, reusable confirmation strategy: what to try first per client, what to fall back to, and when to refuse the write.
 

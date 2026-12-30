@@ -6,7 +6,7 @@
 
 ## Context
 
-Claude chat needs a public HTTPS address. A tunnel exposes a local server to the internet.
+Claude.ai and Claude Desktop (remote connectors) need a public HTTPS address. A tunnel exposes a local server to the internet.
 
 ## Decision
 

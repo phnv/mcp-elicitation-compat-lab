@@ -26,7 +26,7 @@ Work is sequenced by milestones M0–M7 (ADRs per milestone in `docs/MILESTONES.
 
 **Constraints**: Deterministic; no network calls except the optional owner-controlled tunnel; remote exposure authenticated, probe tools only, closed after each session (ADR-0010); forms never ask for secrets (ADR-0006); `uv.lock` updates manual (ADR-0013)
 
-**Scale/Scope**: 5 mandatory clients (7 queued total) + Inspector control (ADR-0009); cases E01–E08 (with sub-cases), C01, F1–F5; one owner
+**Scale/Scope**: 6 mandatory clients (8 queued total) + Inspector control (ADR-0009); cases E01–E08 (with sub-cases), C01, F1–F5; one owner
 
 ### Open technical unknowns (resolved by M0 verification, not assumed)
 
@@ -39,7 +39,7 @@ Recorded in [research.md](./research.md) with verification status. None blocks p
 | Whether the low-level server also serves legacy `elicitation/create` for 2025-11-25 clients | M0 → M1 |
 | Name and shape of the model-completion capability a client declares for C01 | M2 (ADR-0012: never assumed) |
 | Integrity requirements for `requestState` in the spec | M1 (ADR-0001) |
-| Auth methods Claude chat accepts for remote connectors | M4 (ADR-0010) |
+| Auth methods Claude.ai and Claude Desktop accept for remote connectors | M4 (ADR-0010) |
 
 ## Constitution Check
 
@@ -118,7 +118,7 @@ PROTOCOL.md  README.md
 3. **Run matching (ADR-0011).** The CLI records when the prompt is shown and watches `.lab-staging/observations.jsonl` for an observation matching client name, sub-case and `timestamp >= prompt_shown_at`. Works for stdio servers started by the client because all processes append to the same local staging file (advisory lock, one JSON line per write).
 4. **Sub-cases (clarification 1).** Registry holds `E01_code`, `E01_pure`, `E04_decline`, `E04_cancel`, `E05_10s/80s/100s/240s`; the matrix collapses to parent columns, `partial` on mixed results. Rows are `(client, surface, transport, protocol_version)`; latest run per sub-case wins (clarification 2, ADR-0003).
 5. **F3 flow (clarification 3, ADR-0007).** Default: `probe_fallback("F3")` returns a one-time link; `commit` verifies the recorded click. The page lives in the HTTP server; over stdio the server process starts a loopback listener for it (ADR-0007). Link is single-use and expires. If a client breaks the two-step flow, M3/M4 add alternative completion flows (synchronous wait, one-way click) as new sub-cases and record findings (spec FR-009).
-6. **Remote auth (clarification 4, ADR-0010).** Static bearer token (random per session, never committed); remote mode exposes probe tools only and has no tools touching files outside `results/`. OAuth 2.1 shim added in M4 only if Claude chat requires it.
+6. **Remote auth (clarification 4, ADR-0010).** Static bearer token (random per session, never committed); remote mode exposes probe tools only and has no tools touching files outside `results/`. OAuth 2.1 shim added in M4 only if Claude.ai or Claude Desktop requires it.
 7. **State integrity (ADR-0001).** `requestState` is HMAC-signed with a per-process key and validated on retry; side effects (F2 commit) are idempotent per token.
 8. **Qualification rule in one place (ADR-0007, 0012).** `confirm_patterns.qualify` encodes: elicitation qualifies; F1, F5, C01 never; F2 only with forced approval; F3 only without browser/HTTP tool; F4 per recorded settings. Matrix and strategy both read it.
 9. **CI (ADR-0013).** One read-only workflow; lint/mypy/pytest in M0; schema validation, matrix drift and redaction scan in M1.

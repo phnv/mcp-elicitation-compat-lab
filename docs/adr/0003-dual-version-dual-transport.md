@@ -6,7 +6,7 @@
 
 ## Context
 
-Clients differ in protocol version and transport. Claude chat is documented for remote servers; local IDE clients commonly launch stdio servers.
+Clients differ in protocol version and transport. Claude.ai and Claude Desktop (remote connectors) are documented for remote servers; local IDE clients and Claude Desktop (local config) commonly launch stdio servers.
 
 ## Decision
 

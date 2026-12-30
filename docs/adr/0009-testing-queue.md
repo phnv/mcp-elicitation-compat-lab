@@ -6,11 +6,11 @@
 
 ## Context
 
-Claude, LibreChat, Antigravity and OpenClaw are mandatory. VS Code and Open WebUI are also included. Ollama is dropped. The owner asked for this order.
+Claude Code, Claude Desktop, Claude.ai, LibreChat, Antigravity and OpenClaw are mandatory. VS Code and Open WebUI are also included. Ollama is dropped. The owner asked for this order.
 
 ## Decision
 
-After the MCP Inspector control: 1 Claude Code, 2 VS Code, 3 Open WebUI, 4 Claude chat, 5 LibreChat, 6 Antigravity, 7 OpenClaw.
+After the MCP Inspector control: 1 Claude Code, 2 VS Code, 3 Open WebUI, 4 Claude Desktop, 5 Claude.ai, 6 LibreChat, 7 Antigravity, 8 OpenClaw.
 
 ## Consequences
 

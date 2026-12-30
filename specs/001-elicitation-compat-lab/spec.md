@@ -8,7 +8,7 @@
 
 **Input**: User description: "Build mcp-elicitation-compat-lab: a small MCP server and manual test procedure that shows how real AI clients (Claude Code, VS Code with GitHub Copilot, Open WebUI, Claude chat, LibreChat, Antigravity, OpenClaw) behave when a tool needs input from the person in the middle of a call. The results decide how Dayo Notes Writer confirms file paths and names before writing, and the lab leaves reusable confirmation patterns. The owner runs every client test by hand; one guided command resumes, shows the prompt to paste, records what happened and regenerates a compatibility matrix. Every result is a versioned, reproducible record. Covers the whole project (server, tests, manual runs, messaging delivery, generalized patterns). Only a person's answer counts as confirmation for file writes; model answers and instructed actions are tested but never count. Old sampling is not tested."
 
-**Governing decisions**: Accepted ADRs 0001, 0003–0013 (ADR-0002 is superseded by ADR-0012 and ignored). Each requirement below cites the ADR behind it. Constitution v2.0.0 applies.
+**Governing decisions**: Accepted ADRs 0001, 0003–0013 (ADR-0002 is superseded by ADR-0012 and ignored). Each requirement below cites the ADR behind it. Constitution v2.0.1 applies.
 
 ## Vocabulary *(used identically everywhere, ADR-0012)*
 
@@ -26,7 +26,7 @@
 - Q: Should multi-variant test cases—E01 (code-check vs. pure-confirmation), E04 (decline vs. cancel), and E05 (10s, 80s, 100s, and 240s delays)—be tracked as separate sub-case IDs or grouped under their parent case ID? → A: Separate sub-case IDs in run records and `lab next` (e.g., `E01_code`, `E01_pure`, `E04_decline`, `E04_cancel`, `E05_10s`, `E05_80s`, `E05_100s`, `E05_240s`), collapsed into one parent column (`E01`, `E04`, `E05`) in `COMPATIBILITY.md` with `partial` when some variants pass and others fail.
 - Q: When a client is tested across multiple surfaces, transports, protocol versions, or re-run after an update, how should `COMPATIBILITY.md` group rows and resolve multiple runs for the same cell? → A: One row per `(client, surface, transport, protocol_version)` combination; if the same combination is re-run, the latest run sets the cell verdict while older runs remain in JSONL history.
 - Q: When fallback pattern F3 sends a confirmation link to the lab's web page, how should the tool call complete once the person clicks the link? → A: Asynchronous two-step by default (`probe_fallback("F3")` returns the one-time link immediately, and a follow-up `commit` verifies the recorded click); because this also probes client behavior, if the two-step flow fails in practice the lab must experiment with alternatives (e.g., synchronous wait or one-way click).
-- Q: Which authentication method should the HTTP server implement for remote exposure (such as testing Claude chat over a temporary HTTPS tunnel)? → A: Static Bearer token by default, plus a minimal local OAuth 2.1 flow added in M4 if Claude chat requires it for remote MCP connectors.
+- Q: Which authentication method should the HTTP server implement for remote exposure (such as testing Claude.ai and Claude Desktop remote connectors over a temporary HTTPS tunnel)? → A: Static Bearer token by default, plus a minimal local OAuth 2.1 flow added in M4 if Claude.ai or Claude Desktop requires it for remote MCP connectors.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -121,7 +121,7 @@ For clients where elicitation fails, the owner can test F1–F5 and C01. For eve
 
 ### User Story 6 - Run the real client queue (Priority: P2)
 
-The owner works through clients in queue order, lowest to highest expected failure: Claude Code, VS Code (GitHub Copilot), Open WebUI, Claude chat, LibreChat, Antigravity (CLI, then app and IDE), OpenClaw (default settings and with MCP Apps enabled). The Inspector is the control. Claude Desktop chat also gets a local stdio probe, since documentation does not promise it. Each client gets a configuration snippet and a short manual script of about 10 minutes.
+The owner works through clients in queue order, lowest to highest expected failure: Claude Code, VS Code (GitHub Copilot), Open WebUI, Claude Desktop (local stdio and remote HTTP), Claude.ai (remote HTTP), LibreChat, Antigravity (CLI, then app and IDE), OpenClaw (default settings and with MCP Apps enabled). The Inspector is the control. Claude Desktop and Claude.ai are tested as separate clients; Claude Desktop also gets a local stdio probe, since documentation does not promise forms in chat. Each client gets a configuration snippet and a short manual script of about 10 minutes.
 
 **Why this priority**: This is the evidence-gathering core, but it needs US1–US5 first (ADR-0005, ADR-0009).
 
@@ -130,7 +130,7 @@ The owner works through clients in queue order, lowest to highest expected failu
 **Acceptance Scenarios**:
 
 1. **Given** each client, **When** it connects, **Then** the capability probe records protocol version, client name and version, and declared capabilities (research questions 1–6, manifest §3).
-2. **Given** an HTTP-only or remote client (Open WebUI, Claude chat, LibreChat), **When** the owner runs it, **Then** the server is reached over HTTP and the record shows transport and protocol (ADR-0003).
+2. **Given** an HTTP-only or remote client (Open WebUI, Claude Desktop remote connector, Claude.ai, LibreChat), **When** the owner runs it, **Then** the server is reached over HTTP and the record shows transport and protocol (ADR-0003).
 3. **Given** a harness problem found in the first two clients, **When** the owner moves on, **Then** the problem is fixed before the HTTP and remote clients start (M3 exit).
 4. **Given** every run, **When** it is recorded, **Then** it carries client, version, surface, OS, model, transport, protocol, declared capabilities, date and whether a human answered (ADR-0006).
 
@@ -138,9 +138,9 @@ The owner works through clients in queue order, lowest to highest expected failu
 
 ### User Story 7 - Safe remote exposure (Priority: P3)
 
-For Claude chat, which needs a public HTTPS address, the owner exposes the server with authentication, with only probe tools reachable, and closes the tunnel after each session. The server has no access to the vault or personal files.
+For Claude.ai and Claude Desktop remote connectors, which need a public HTTPS address, the owner exposes the server with authentication, with only probe tools reachable, and closes the tunnel after each session. The server has no access to the vault or personal files.
 
-**Why this priority**: Required to test Claude chat, but a security gate rather than new behavior (ADR-0010).
+**Why this priority**: Required to test Claude.ai and Claude Desktop remote connectors, but a security gate rather than new behavior (ADR-0010).
 
 **Independent Test**: With the tunnel open, an unauthenticated request is refused and non-probe capabilities are absent; after the session the address no longer answers.
 
@@ -249,11 +249,11 @@ A reader (the Dayo Notes Writer maintainer) gets a documented confirmation strat
 - **FR-033**: Automated tests MUST cover every case and pattern, including E01, E04 and F1 first, and a missing capability MUST end in a clear result, never a crash or hang (ADR-0005, ADR-0001).
 - **FR-034**: Documentation MUST state that passing automated tests says nothing about client compatibility (ADR-0005).
 - **FR-035**: A short manual script MUST exist, about 10 minutes per client, plus a configuration snippet per client (ADR-0005).
-- **FR-036**: The queue order MUST be Claude Code, VS Code, Open WebUI, Claude chat, LibreChat, Antigravity, OpenClaw, with the Inspector as an unranked control (ADR-0009).
+- **FR-036**: The queue order MUST be Claude Code, VS Code, Open WebUI, Claude Desktop, Claude.ai, LibreChat, Antigravity, OpenClaw, with the Inspector as an unranked control (ADR-0009).
 
 **Remote exposure and messaging**
 
-- **FR-037**: Remote exposure MUST require authentication (static Bearer token by default, with a minimal local OAuth 2.1 flow added in M4 if Claude chat requires it for remote MCP connectors), MUST expose probe tools only, MUST have no access to the vault or personal files, and the tunnel MUST be closed after each session (ADR-0010).
+- **FR-037**: Remote exposure MUST require authentication (static Bearer token by default, with a minimal local OAuth 2.1 flow added in M4 if Claude.ai or Claude Desktop requires it for remote MCP connectors), MUST expose probe tools only, MUST have no access to the vault or personal files, and the tunnel MUST be closed after each session (ADR-0010).
 - **FR-038**: A client that cannot authenticate with a supported method MUST be logged `not_testable` and not tested on an open endpoint (ADR-0010).
 - **FR-039**: Messaging delivery MUST be tested for Telegram and WhatsApp by native elicitation, text relay (F1) and link (F3), and MUST accept answers only from the owner's sender identity (ADR-0007, ADR-0010).
 - **FR-040**: F3 over messaging that has no phone-reachable URL MUST be logged `not_testable` (ADR-0010).
@@ -290,7 +290,7 @@ A reader (the Dayo Notes Writer maintainer) gets a documented confirmation strat
 - **SC-004**: Regenerating the compatibility matrix from the same run files yields an identical document every time, and 100% of non-`untested` cells link to a run ID.
 - **SC-005**: Every case E01–E08, C01 and pattern F1–F5 has an automated server test, and the tests run in under 60 seconds with no IDE or chat app.
 - **SC-006**: A call without the required capability ends in a clear result within 5 seconds in 100% of cases.
-- **SC-007**: By the end of milestone M5, each of the five mandatory clients (Claude Code, Claude chat, LibreChat, Antigravity, OpenClaw) and any other queued clients tested has a verdict, or `untested`/`not_testable` with a reason, for every case (ADR-0009).
+- **SC-007**: By the end of milestone M5, each of the six mandatory clients (Claude Code, Claude Desktop, Claude.ai, LibreChat, Antigravity, OpenClaw) and any other queued clients tested has a verdict, or `untested`/`not_testable` with a reason, for every case (ADR-0009).
 - **SC-008**: Zero model-answerable results (C01, F5, F1) are presented anywhere as qualifying for file-write confirmation.
 - **SC-009**: Zero tokens or home paths remain in committed records.
 - **SC-010**: Every mandatory client has either a documented confirmation path or an explicit refusal, and every recommendation cites at least one run ID.

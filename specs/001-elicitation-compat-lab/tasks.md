@@ -195,11 +195,11 @@
 
 **Independent Test**: per client, the owner's ~10-minute script ends with a verdict per case (`untested` allowed with a reason).
 
-- [ ] T073 [P] [US6] Write per-client config snippets and manual script sections in `README.md` and `PROTOCOL.md` for Claude Code, VS Code (GitHub Copilot), Open WebUI, Claude chat, LibreChat, Antigravity (CLI, app, IDE), OpenClaw (default, MCP Apps enabled), and Claude Desktop stdio probe (FR-035, ADR-0009)
+- [ ] T073 [P] [US6] Write per-client config snippets and manual script sections in `README.md` and `PROTOCOL.md` for Claude Code, VS Code (GitHub Copilot), Open WebUI, Claude Desktop (local stdio and remote HTTP), Claude.ai (remote HTTP), LibreChat, Antigravity (CLI, app, IDE), and OpenClaw (default, MCP Apps enabled) (FR-035, ADR-0009)
 - [ ] T074 [US6] Add client/surface presets (names, surface, transport, needs HTTP) in `src/lab/cli/clients.py` so `lab next --client <name>` needs no manual fields (ADR-0009, ADR-0011)
 - [ ] T075 [OWNER] [US6] M3: run Claude Code (all surfaces) then VS Code with `lab next`; log runs and verdicts (ADR-0009)
 - [ ] T076 [US6] Triage harness problems found in M3 and fix them with tests before M4 (spec US6 scenario 3)
-- [ ] T077 [OWNER] [US6] M4: run Open WebUI, Claude chat (after US7 gate), LibreChat on a recent build with `protocol: auto`, and the Claude Desktop stdio probe (ADR-0003, ADR-0009)
+- [ ] T077 [OWNER] [US6] M4: run Open WebUI, Claude Desktop (local stdio, plus remote HTTP after US7 gate), Claude.ai (after US7 gate), and LibreChat on a recent build with `protocol: auto` (ADR-0003, ADR-0009)
 - [ ] T078 [OWNER] [US6] M5: run Antigravity (CLI, then app and IDE) and OpenClaw (default and MCP Apps enabled); record a fallback result for every failing case (ADR-0007)
 - [ ] T079 [US6] Map observed model-completion capability names into `src/lab/server/capability_map.py` from recorded runs and update C01 tests (ADR-0012)
 - [ ] T080 [US6] Regenerate `COMPATIBILITY.md`, run `lab check`, and confirm every mandatory client has a verdict or a reasoned `untested`/`not_testable` (SC-007)
@@ -214,10 +214,10 @@
 
 - [ ] T081 [P] [US7] Test missing/invalid bearer token refused on `/mcp` and `/confirm/*`; remote tool list is probe-only in `tests/server/test_remote_auth.py` (ADR-0010)
 - [ ] T082 [US7] Implement bearer auth middleware and per-session random token (never written to results or git) in `src/lab/server/auth.py`; make `lab serve --remote` enforce it and expose probe tools only (ADR-0010)
-- [ ] T083 [US7] Verify which authentication methods Claude chat accepts for remote connectors; record in research.md R10 (ADR-0010)
-- [ ] T084 [US7] Based on T083: if Claude chat accepts static bearer, skip OAuth and test with bearer; if OAuth 2.1 is required, add a minimal local OAuth flow in `src/lab/server/auth.py` with tests; if neither method is supported by Claude chat, log `not_testable` with reason (ADR-0010, clarification 4)
+- [ ] T083 [US7] Verify which authentication methods Claude.ai and Claude Desktop accept for remote connectors; record in research.md R10 (ADR-0010)
+- [ ] T084 [US7] Based on T083: if Claude.ai / Claude Desktop accept static bearer, skip OAuth and test with bearer; if OAuth 2.1 is required, add a minimal local OAuth flow in `src/lab/server/auth.py` with tests; if neither method is supported, log `not_testable` with reason (ADR-0010, clarification 4)
 - [ ] T085 [US7] Make `lab next` remind the owner to close the tunnel at session end and record the confirmation in data-model.md `Run record.notes` (ADR-0010, SC-012)
-- [ ] T086 [OWNER] [US7] Open the tunnel for each Claude chat session and close it afterwards; confirm the address no longer answers (ADR-0010)
+- [ ] T086 [OWNER] [US7] Open the tunnel for each Claude.ai and Claude Desktop remote connector session and close it afterwards; confirm the address no longer answers (ADR-0010)
 
 ---
 
@@ -262,8 +262,8 @@
 
 ## Dependencies & Execution Order
 
-- Setup → Foundational → US1 → US2 → US3 (US2 needs US1's server and records; US3 needs records) → closing docs → **owner stop** → US4/US5 (parallel) → US6 (needs US4/US5 and, for Claude chat, US7) → US8 (needs OpenClaw verdicts from US6) → US9 (needs evidence from US6/US8) → Polish.
-- US7 can start after Foundational but must finish before Claude chat in US6.
+- Setup → Foundational → US1 → US2 → US3 (US2 needs US1's server and records; US3 needs records) → closing docs → **owner stop** → US4/US5 (parallel) → US6 (needs US4/US5 and, for Claude.ai and Claude Desktop remote connectors, US7) → US8 (needs OpenClaw verdicts from US6) → US9 (needs evidence from US6/US8) → Polish.
+- US7 can start after Foundational but must finish before Claude.ai and Claude Desktop remote testing in US6.
 - Within each story: tests first, then models, services, endpoints.
 
 ## Parallel Examples

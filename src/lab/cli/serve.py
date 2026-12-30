@@ -15,7 +15,7 @@ def run_serve(args: argparse.Namespace) -> int:
     if getattr(args, "remote", False):
         print(
             "Error: `--remote` authenticated mode is implemented in M4 (US7) before "
-            "Claude chat testing (ADR-0010).",
+            "Claude.ai and Claude Desktop remote testing (ADR-0010).",
             file=sys.stderr,
         )
         return 2

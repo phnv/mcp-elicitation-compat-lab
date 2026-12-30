@@ -83,13 +83,12 @@ ADRs: 0003, 0009, 0010
 
 **Work**
 
-- Open WebUI, Claude chat, LibreChat (recent build, `protocol: auto`)
-- Authentication and HTTPS tunnel for Claude chat
-- Local stdio probe in Claude Desktop chat
+- Open WebUI, Claude Desktop (local stdio and remote HTTP), Claude.ai (remote HTTP), LibreChat (recent build, `protocol: auto`)
+- Authentication and HTTPS tunnel for Claude.ai and Claude Desktop remote connectors
 
 **Exit criteria**
 
-- [ ] Claude and LibreChat have verdicts
+- [ ] Claude Desktop, Claude.ai and LibreChat have verdicts
 - [ ] Tunnel closed after each session
 
 ## M5: Agent clients

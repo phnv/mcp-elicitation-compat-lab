@@ -53,7 +53,7 @@ Rationale: a model can satisfy these alone, so they cannot prove a person agreed
 
 ### IV. Manual Client Testing Only (ADR-0005, ADR-0011, ADR-0013)
 The owner runs every client test by hand (Claude Code, VS Code with GitHub Copilot, Open WebUI,
-Claude chat, LibreChat, Antigravity, OpenClaw). The coding agent builds and tests only the
+Claude Desktop, Claude.ai, LibreChat, Antigravity, OpenClaw). The coding agent builds and tests only the
 server, with an in-process SDK client, and MUST NOT launch, drive or automate any IDE or chat app.
 Automated tests MUST NOT be presented as evidence of client compatibility. CI MUST NOT automate
 real clients. Manual sessions are guided by `uv run lab next --client <name>` (ADR-0011): it
@@ -103,8 +103,8 @@ authenticate is logged `not_testable`, never tested on an open endpoint.
 - Out of scope: `sampling/createMessage`, Dayo Notes Writer integration, RAG, MCP Apps UI, tasks,
   roots, and any automation of client apps (ADR-0005, ADR-0012).
 - Client queue after the MCP Inspector control (ADR-0009): Claude Code, VS Code, Open WebUI,
-  Claude chat, LibreChat, Antigravity, OpenClaw. The order is an estimate, not a result.
-  Claude, LibreChat, Antigravity and OpenClaw are mandatory; Ollama is dropped.
+  Claude Desktop, Claude.ai, LibreChat, Antigravity, OpenClaw. The order is an estimate, not a result.
+  Claude Code, Claude Desktop, Claude.ai, LibreChat, Antigravity and OpenClaw are mandatory; Ollama is dropped.
 - Protocol facts in `docs/MANIFEST.md` MUST be verified against the official spec and SDK docs;
   differences are reported, with a new ADR if a decision changes.
 - Python and `uv.lock` updates are manual so SDK changes do not disrupt mid-test runs (ADR-0013).
@@ -135,4 +135,4 @@ clarifications. Changes to a decision recorded in an ADR require a new ADR first
 plan and review MUST verify compliance with this constitution, and any complexity beyond the
 minimal scope of ADR-0004 MUST be justified in writing.
 
-**Version**: 2.0.0 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-30
+**Version**: 2.0.1 | **Ratified**: 2026-12-29 | **Last Amended**: 2026-12-30
